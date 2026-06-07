@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono&amp;family=Geist:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-high": "#222a3d",
+                    "on-tertiary": "#002e6a",
+                    "on-background": "#dae2fd",
+                    "surface-container-low": "#131b2e",
+                    "secondary-fixed-dim": "#4cd7f6",
+                    "tertiary-fixed-dim": "#adc6ff",
+                    "surface-variant": "#2d3449",
+                    "on-secondary-fixed-variant": "#004e5c",
+                    "secondary-fixed": "#acedff",
+                    "tertiary-fixed": "#d8e2ff",
+                    "background": "#0b1326",
+                    "surface-tint": "#d0bcff",
+                    "on-secondary": "#003640",
+                    "primary": "#d0bcff",
+                    "on-primary": "#3c0091",
+                    "error": "#ffb4ab",
+                    "surface-container-lowest": "#060e20",
+                    "error-container": "#93000a",
+                    "surface": "#0b1326",
+                    "on-error-container": "#ffdad6",
+                    "primary-container": "#a078ff",
+                    "on-primary-container": "#340080",
+                    "surface-container-highest": "#2d3449",
+                    "primary-fixed-dim": "#d0bcff",
+                    "on-secondary-container": "#00424e",
+                    "tertiary": "#adc6ff",
+                    "primary-fixed": "#e9ddff",
+                    "on-tertiary-fixed-variant": "#004395",
+                    "surface-bright": "#31394d",
+                    "tertiary-container": "#4d8eff",
+                    "surface-dim": "#0b1326",
+                    "outline-variant": "#494454",
+                    "surface-container": "#171f33",
+                    "on-tertiary-container": "#00285d",
+                    "on-primary-fixed-variant": "#5516be",
+                    "on-surface": "#dae2fd",
+                    "secondary-container": "#03b5d3",
+                    "on-error": "#690005",
+                    "inverse-primary": "#6d3bd7",
+                    "on-tertiary-fixed": "#001a42",
+                    "inverse-on-surface": "#283044",
+                    "secondary": "#4cd7f6",
+                    "on-secondary-fixed": "#001f26",
+                    "on-surface-variant": "#cbc3d7",
+                    "inverse-surface": "#dae2fd",
+                    "outline": "#958ea0",
+                    "on-primary-fixed": "#23005c"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.5rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "unit": "8px",
+                    "margin-mobile": "16px",
+                    "margin-desktop": "40px",
+                    "container-max": "1280px",
+                    "gutter": "24px"
+            },
+            "fontFamily": {
+                    "mono-code": ["jetbrainsMono"],
+                    "display-lg-mobile": ["Geist"],
+                    "body-lg": ["Inter"],
+                    "body-md": ["Inter"],
+                    "label-sm": ["Geist"],
+                    "display-lg": ["Geist"],
+                    "headline-md": ["Geist"]
+            },
+            "fontSize": {
+                    "mono-code": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "display-lg-mobile": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.03em", "fontWeight": "600"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-sm": ["13px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.04em", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #060e20;
+            color: #dae2fd;
+            overflow: hidden;
+            font-family: 'Geist', sans-serif;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .text-gradient-violet {
+            background: linear-gradient(135deg, #d0bcff 0%, #a078ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        canvas#neural-net {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        .node-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none;
+        }
+        .floating-node {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s linear;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+        .node-image {
+            mix-blend-mode: screen;
+        }
+        .node-label {
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'jetbrainsMono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            color: rgba(216, 226, 255, 0.6);
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        .cta-button {
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            backdrop-filter: blur(10px);
+            background: rgba(208, 188, 255, 0.05);
+        }
+        .cta-button:hover {
+            background-color: #d0bcff;
+            color: #3c0091;
+            box-shadow: 0 0 50px rgba(208, 188, 255, 0.4);
+            transform: translateY(-2px);
+        }
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.15), transparent);
+            z-index: 5;
+            animation: scan 12s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes scan {
+            0% { transform: translateY(-10vh); }
+            100% { transform: translateY(110vh); }
+        }
+        .node-pulse {
+            animation: node-pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes node-pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); filter: brightness(1); }
+            50% { transform: translate(-50%, -50%) scale(1.03); filter: brightness(1.2); }
+        }
+        .data-readout {
+            font-family: 'jetbrainsMono', monospace;
+            text-shadow: 0 0 8px rgba(208, 188, 255, 0.3);
+        }
+        #connections-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+        .connection-line {
+            stroke: rgba(208, 188, 255, 0.15);
+            stroke-width: 1;
+            filter: drop-shadow(0 0 2px rgba(208, 188, 255, 0.3));
+        }
+        .data-packet {
+            fill: #d0bcff;
+            filter: drop-shadow(0 0 4px #d0bcff);
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md antialiased overflow-hidden">
+<div class="scan-line"></div>
+<canvas id="neural-net"></canvas>
+<svg id="connections-layer">
+<defs>
+<filter id="glow">
+<fegaussianblur result="coloredBlur" stddeviation="1.5"></fegaussianblur>
+<femerge>
+<femergenode in="coloredBlur"></femergenode>
+<femergenode in="SourceGraphic"></femergenode>
+</femerge>
+</filter>
+</defs>
+</svg>
+<!-- Top Navigation -->
+<header class="fixed top-0 left-0 right-0 z-50 px-margin-desktop h-20 flex justify-between items-center bg-gradient-to-b from-background/80 to-transparent backdrop-blur-sm">
+<div class="flex items-center gap-2">
+<span class="font-headline-md text-headline-md font-bold text-on-surface tracking-tighter">Relate</span>
+</div>
+<div class="flex items-center gap-8">
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">Product</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">Graph</a>
+<button class="font-label-sm text-label-sm px-6 py-2 rounded-full border border-outline-variant/30 text-on-surface hover:bg-surface-variant/30 transition-all">Sign in</button>
+</div>
+</header>
+<!-- Immersive Neural Layers -->
+<div class="node-layer" id="nodes-container">
+<!-- Central Hub -->
+<div class="floating-node node-pulse" id="node-center" style="left: 50%; top: 50%; width: 320px; height: 320px;">
+<img alt="Neural Brain" class="node-image w-full h-full object-contain filter drop-shadow-[0_0_80px_rgba(160,120,255,0.5)]" src="https://lh3.googleusercontent.com/aida/AP1WRLu2edy1cE3QdkyBh10_ALLq0Y-quRuNCzKK7ANmrQDT7BsqQm6R5eLY8oMIQwKB121wZUy-ZTMM2IywbB-lfeFN2B3O6xdBZtZJVxfFGtIf8Mm9pmPHTw_TEME5afu_PpA37usBoRpNIe0qla5l-BZIFOhPk1PTGJEkV3bBWXqOalzYgmKc-Sfs6VGxopbcdb6IXRGW5n_KhjYYWTV9c-MavmW_ufQ5VoUf9W_2qfX_8qhyrdlOt9u4eA"/>
+</div>
+<!-- Satellite Nodes -->
+<div class="floating-node" data-node-id="knowledge" style="left: 15%; top: 25%; width: 180px; height: 180px;">
+<img alt="Knowledge" class="node-image w-full h-full object-contain filter drop-shadow-[0_0_40px_rgba(208,188,255,0.4)]" src="https://lh3.googleusercontent.com/aida/AP1WRLuky6vC1-sFAR8Y6l9GtgGgX7tQX9yqXxKWQ7Ht5WfSVIgmJGvVbucg3ZpfBZ6Zyuj_Sh0546VjFDTuTtdEyEfnmx-XXZyzPTQNLASH7SySl7YugX6g7plRzmq-TkE-JQM36KOY32xqULRg0Bhd84-turpX4MyAAl5OtQ0uf-Kq4nN3vIzYaWUd1V7fDhgs1bUBGq58qkJPkqbaSpDClr_-A7iu0bb3Clm3pVQVK8_hYvSB5ytW671Lruc"/>
+<span class="node-label uppercase">Knowledge</span>
+</div>
+<div class="floating-node" data-node-id="journal" style="left: 85%; top: 35%; width: 200px; height: 200px;">
+<img alt="Journal" class="node-image w-full h-full object-contain filter drop-shadow-[0_0_40px_rgba(76,215,246,0.4)]" src="https://lh3.googleusercontent.com/aida/AP1WRLuCcqUIUOqzk8XWh9RGhfWcI5MskzygdUW5H6h0Pohxdzt1ZSUd_AtNrM-Feb7aTA7nuoHjqSOIM3lMI17oUjYGAAUx25-LzOLQrDsS4jMtGylJqy49Ebbl2Tc9P_qL3r0UK3XSsbd4ymCaVGxS5_1I4ikt0j_R8E41tVjD0UApkK3h7QHDyafwJb0WAoyyUWrhfLBgstjsdniEIkXmZ0i8TTL6V6XJITDRSIIxrWv5k3HmXAPximaomw"/>
+<span class="node-label uppercase">Journal</span>
+</div>
+<div class="floating-node" data-node-id="people" style="left: 10%; top: 75%; width: 140px; height: 140px;">
+<img alt="People" class="node-image w-full h-full object-contain filter drop-shadow-[0_0_30px_rgba(76,215,246,0.3)]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQ6DifC-zlVoeKXxbdESdyLuKjsuAfbH_-FfyiDy_znzDXCc67zRy8jpMKEE9DEfXra2YgL9BNAf1gp-qEUZYd0aI2jVl29PHjaM5MEyFMfCSn70dOVE89DsOhzUWsyCTXyV81vOlVqUVQPMKeVE0e4xrRd_RkubvL8b9OuzslQRqmIb7ztBOYEea_gbXAGbGPulajB3z226xA1-xCvisp__a9dX2xYJJLPBXtxvHYw0YwgGlP0bvltTIPVXHueZ3J4Y0qvuTwsi8"/>
+<span class="node-label uppercase">People</span>
+</div>
+<div class="floating-node" data-node-id="ideas" style="left: 35%; top: 15%; width: 130px; height: 130px;">
+<img alt="Ideas" class="node-image w-full h-full object-contain filter drop-shadow-[0_0_30px_rgba(255,215,100,0.3)]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLrNANgR0ueXCpfJBn5iIiHQSqhmmvcZduFxSgcEnDfL8EYh57XGqb3PPQLijp2OSHMKrzwTWDh3M8ocSXTteFv85lQxXK1c1FzZDfk8apDLhdmHXRSZcaGVbPYo8Y7MN0w-b9oO0_BPUjMLefkvWXBDOwW5I8lPcqIsMjLuWYIOmhn7Fb8CZ8Nrf-NkB0mLYOfv87Y0dsGbq2Jr3BWiVWE2zSWXTjUi_XlsVLwuKmhynSNKVVTWXiiQF7qcg631AueZfNg9wObJg"/>
+<span class="node-label uppercase">Ideas</span>
+</div>
+<div class="floating-node" data-node-id="tasks" style="left: 90%; top: 80%; width: 160px; height: 160px;">
+<img alt="Tasks" class="node-image w-full h-full object-contain filter drop-shadow-[0_0_30px_rgba(76,215,246,0.3)]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGoD7GgTjz6ZW7lIGvSR3AW8u2v9j-Dm-3tKzCPr2gFY6tCcYAVXeoEpgLxqFZazinoLqG_JxthmyydIxSOccriX0CDCdAuEkJz4EdNqKkVazIyIBXGm2LmYW2SD_Y_gFLr3LIs7tkmUgR1V8onzRMIDtlQUAa2ixR6kz0bakUh1yGPWK9pp1J2aXOgNCFnUWKFaEBqsq1I5wnDK39cR7S1y5fMgD9W4lL0SrLKmi1wX2M_SXQTn-Gh0Ij0L_Y7kLHhs5vYb2Bhdg"/>
+<span class="node-label uppercase">Tasks</span>
+</div>
+<div class="floating-node" data-node-id="finance" style="left: 70%; top: 20%; width: 120px; height: 120px;">
+<img alt="Finance" class="node-image w-full h-full object-contain filter drop-shadow-[0_0_30px_rgba(0,255,127,0.3)]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-gawZAQ_WGkhaTTtD7K_feUjryHoKMhIaZmuRGFQ5ZT6uR8oOADTjWpQfUVVO2634JwdijyiN4vbMkomgLAZvpL1PTLuEfl6pVO2jjYohjf1d_CHFQlDXOJPRTSePd-nheJhNvnnqexxYS7hJlwIDnvUhI8SKRJ7d1d7yFgCA7ntVpQmTwVAaP9g-yk0iEhCsn1MOMDLE0XFjG7-nrBXpE-9Iiaqkp6T9NrNfHmzdgCjLV4CxVA0JFAc5PnB5KWXAehohcwZEZn8"/>
+<span class="node-label uppercase">Finance</span>
+</div>
+<div class="floating-node" data-node-id="health" style="left: 80%; top: 10%; width: 120px; height: 120px;">
+<img alt="Health" class="node-image w-full h-full object-contain filter drop-shadow-[0_0_30px_rgba(255,100,150,0.3)]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-OdeukATlAvck4FDP45n-k3-ItW8wa2SIc8JZ41tAxtDQE4rq7ctj7dikzQevcGyHzpPM_xmLo_dMJFiQS90sj64ruS63Cj2YKWDs7IytPfh3BeTsl6W9VBY-J1hgHs0b023tfKFgecDi947XuJFr3RGK8Erww71n343ynP2BRIrBwXebXbsuEEurRxSyvhStaZt7hri6iRxni1-JW_tl1TH6ggQgFvRCVbzowp0ihsV9Uo_n4veYoMqS847oo6Fdm0TqWsgqY_g"/>
+<span class="node-label uppercase">Health</span>
+</div>
+</div>
+<!-- UI Overlay Layer -->
+<main class="relative z-10 min-h-screen flex flex-col items-center justify-center pointer-events-none">
+<div class="max-w-[840px] w-full text-center space-y-8 pointer-events-auto mt-[-40px]">
+<div class="flex flex-col items-center gap-4">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-container/10 border border-primary-container/30 backdrop-blur-md">
+<div class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></div>
+<span class="font-mono-code text-[11px] uppercase tracking-widest text-primary-container">NEURAL ENGINE v3.0 ACTIVE</span>
+</div>
+</div>
+<h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg tracking-tight text-on-surface leading-[1.1]">
+<span class="font-light opacity-80">Think out loud.</span><br/>
+<span class="text-gradient-violet font-bold">We'll remember.</span>
+</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-[540px] mx-auto leading-relaxed opacity-90">
+                Speak naturally. Our engine extracts entities and relationships in real-time. Your knowledge graph evolves with every thought.
+            </p>
+<div class="pt-8">
+<button class="cta-button font-headline-md text-headline-md px-12 py-5 rounded-full border border-on-surface/30 text-on-surface group flex items-center gap-4 mx-auto">
+                    Start remembering
+                    <span class="material-symbols-outlined transition-transform group-hover:translate-x-1">arrow_forward</span>
+</button>
+</div>
+</div>
+</main>
+<!-- Corner Readouts -->
+<div class="fixed top-24 left-8 z-40 glass-panel p-4 rounded-xl space-y-1 data-readout w-48 hidden md:block">
+<div class="text-[10px] text-primary/60 uppercase tracking-tighter">System Status</div>
+<div class="text-sm text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-xs text-primary">analytics</span>
+            1,429 Memories
+        </div>
+</div>
+<div class="fixed top-24 right-8 z-40 glass-panel p-4 rounded-xl space-y-1 data-readout w-48 hidden md:block">
+<div class="text-[10px] text-secondary/60 uppercase tracking-tighter">Connectivity</div>
+<div class="text-sm text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-xs text-secondary">hub</span>
+            Density: 98%
+        </div>
+</div>
+<div class="fixed bottom-8 right-8 z-40 glass-panel px-4 py-2 rounded-full data-readout flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span class="flex h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
+<span class="text-[11px] text-on-surface/80">LATENCY: 14ms</span>
+</div>
+<span class="w-px h-3 bg-white/10"></span>
+<span class="text-[11px] text-on-surface/80">TOKEN RATE: 142/s</span>
+</div>
+<footer class="fixed bottom-8 left-8 z-40">
+<div class="flex flex-col gap-1">
+<div class="font-bold text-on-surface text-sm">Relate OS</div>
+<div class="text-[10px] font-mono-code text-on-surface-variant/60 flex gap-4">
+<span>V: 3.1.0</span>
+<span>ENC: AES-256</span>
+</div>
+</div>
+</footer>
+<script>
+        // Immersive Neural Net Particles
+        const canvas = document.getElementById('neural-net');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const particleCount = 100;
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.3;
+                this.vy = (Math.random() - 0.5) * 0.3;
+                this.radius = Math.random() * 2;
+                this.color = Math.random() > 0.6 ? '#4cd7f6' : '#d0bcff';
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0) this.x = canvas.width;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.y < 0) this.y = canvas.height;
+                if (this.y > canvas.height) this.y = 0;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = 0.3;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach((p, i) => {
+                p.update();
+                p.draw();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dx = p.x - p2.x;
+                    const dy = p.y - p2.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 180) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        const alpha = 0.15 * (1 - dist / 180);
+                        ctx.strokeStyle = `rgba(208, 188, 255, ${alpha})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            });
+
+            requestAnimationFrame(animate);
+            updateConnections();
+        }
+
+        // SVG Connections Logic
+        const svg = document.getElementById('connections-layer');
+        const nodes = document.querySelectorAll('.floating-node');
+        const centerNode = document.getElementById('node-center');
+        
+        // Setup initial float offsets for all nodes
+        const nodeStates = Array.from(nodes).map(node => ({
+            el: node,
+            id: node.id || node.dataset.nodeId,
+            baseX: parseFloat(node.style.left),
+            baseY: parseFloat(node.style.top),
+            offsetX: Math.random() * 1000,
+            offsetY: Math.random() * 1000,
+            speed: 0.001 + Math.random() * 0.002
+        }));
+
+        function updateConnections() {
+            const time = Date.now();
+            
+            // Update node positions (Floating motion)
+            nodeStates.forEach(state => {
+                const moveX = Math.sin(state.offsetX + time * state.speed) * 30;
+                const moveY = Math.cos(state.offsetY + time * state.speed) * 30;
+                
+                // We use transform for performance
+                state.el.style.transform = `translate(calc(-50% + ${moveX}px), calc(-50% + ${moveY}px))`;
+            });
+
+            // Re-draw SVG connections
+            svg.innerHTML = ''; // Basic clearing, can be optimized
+            const centerRect = centerNode.getBoundingClientRect();
+            const cx = centerRect.left + centerRect.width / 2;
+            const cy = centerRect.top + centerRect.height / 2;
+
+            nodes.forEach(node => {
+                if (node === centerNode) return;
+                
+                const rect = node.getBoundingClientRect();
+                const nx = rect.left + rect.width / 2;
+                const ny = rect.top + rect.height / 2;
+
+                // Draw main connection to center
+                drawLine(cx, cy, nx, ny, time);
+                
+                // Random cross-connections between satellites
+                if (Math.random() > 0.98) {
+                    // This is handled more consistently in a persistent state if needed
+                }
+            });
+            
+            // Add a few fixed cross-satellite lines for visual complexity
+            const sat1 = document.querySelector('[data-node-id="knowledge"]').getBoundingClientRect();
+            const sat2 = document.querySelector('[data-node-id="ideas"]').getBoundingClientRect();
+            drawLine(sat1.left + sat1.width/2, sat1.top + sat1.height/2, sat2.left + sat2.width/2, sat2.top + sat2.height/2, time);
+
+            const sat3 = document.querySelector('[data-node-id="tasks"]').getBoundingClientRect();
+            const sat4 = document.querySelector('[data-node-id="journal"]').getBoundingClientRect();
+            drawLine(sat3.left + sat3.width/2, sat3.top + sat3.height/2, sat4.left + sat4.width/2, sat4.top + sat4.height/2, time);
+        }
+
+        function drawLine(x1, y1, x2, y2, time) {
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', x1);
+            line.setAttribute('y1', y1);
+            line.setAttribute('x2', x2);
+            line.setAttribute('y2', y2);
+            line.setAttribute('class', 'connection-line');
+            svg.appendChild(line);
+
+            // Data packet animation
+            const packet = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            packet.setAttribute('r', '2');
+            packet.setAttribute('class', 'data-packet');
+            
+            const progress = (time % 2000) / 2000;
+            const px = x1 + (x2 - x1) * progress;
+            const py = y1 + (y2 - y1) * progress;
+            
+            packet.setAttribute('cx', px);
+            packet.setAttribute('cy', py);
+            svg.appendChild(packet);
+        }
+
+        animate();
+
+        // Subtle parallax on mouse move
+        document.addEventListener('mousemove', (e) => {
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+
+            nodeStates.forEach((state, i) => {
+                const depth = (i % 3 + 1) * 0.05;
+                state.offsetX += (mouseX - centerX) * depth * 0.0001;
+                state.offsetY += (mouseY - centerY) * depth * 0.0001;
+            });
+        });
+    </script>
+</body></html>
